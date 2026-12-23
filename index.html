@@ -35,10 +35,10 @@ nav .on{color:var(--ink);font-weight:600}
 input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--mid);padding:11px;margin-top:6px;font-size:16px}
 textarea{min-height:92px;resize:vertical}label{display:block;margin-top:16px;font-size:14px}
 input[type=file]{border:0;padding:8px 0}
-.ref{margin-top:20px;background:var(--soft);position:relative;overflow:hidden}.ref img{display:block;width:100%;max-height:70vh;object-fit:contain}
+.ref{margin-top:20px;background:var(--soft);position:relative;overflow:hidden}.ref img{display:block;background:#fff;width:100%;max-height:70vh;object-fit:contain}
 .ref.pb img{filter:grayscale(1)}
 .wrap{position:relative;width:fit-content;margin:auto}.g .wrap:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.33% - 1px),#888 0 33.33%,transparent 0 calc(66.66% - 1px),#888 0 66.66%,transparent 0),linear-gradient(transparent calc(33.33% - 1px),#888 0 33.33%,transparent 0 calc(66.66% - 1px),#888 0 66.66%,transparent 0)}
-.ref iframe{display:block;width:100%;aspect-ratio:404/316;border:0}
+.esp{position:absolute;inset:0;padding:20px;color:var(--mid);font-size:14px}.ref iframe{position:relative;display:block;width:100%;aspect-ratio:404/316;border:0}
 .thumb{display:block;width:100%;margin-top:14px}
 ol,ul{margin:10px 0 0;padding-left:22px}li{margin-top:10px}li::marker{color:var(--mid)}
 .bar{height:3px;background:var(--line);margin-top:10px}.bar i{display:block;height:100%;background:var(--ink)}
@@ -73,7 +73,7 @@ async function reduz(file){const u=URL.createObjectURL(file);try{const im=new Im
 let tab="hoje",det=null,filF=0,filL="lendo",tick;
 let mt;function msg(t){const e=$("#msg");e.textContent=t;e.hidden=false;clearTimeout(mt);mt=setTimeout(()=>e.hidden=true,3500)}
 const img=(t,w)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(t.w)}?width=${w}`;
-const refe=t=>t.w?`<div class="wrap"><img src="${img(t,960)}" alt="${esc(t.t)}, ${esc(t.a)}"></div>`:`<iframe src="https://www.behance.net/embed/project/${t.b}?ilo0=1" title="${esc(t.t)}, no Behance" allowfullscreen></iframe>`;
+const refe=t=>t.w?`<div class="wrap"><img src="${img(t,960)}" alt="${esc(t.t)}, ${esc(t.a)}"></div>`:`<p class="esp">Carregando do Behance. Pode levar alguns segundos.</p><iframe src="https://www.behance.net/embed/project/${t.b}?ilo0=1" title="${esc(t.t)}, no Behance" allowfullscreen></iframe>`;
 const link=t=>t.w?"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(t.w.replace(/ /g,"_")):"https://www.behance.net/gallery/"+t.b;
 const lista=(xs)=>xs.map(x=>`<button class="item ${feito(x.id)?"done":""}" data-abre="${x.id}"><span>${esc(x.t)}${x.tx?" (briefing)":""}</span><span class="sm mid">${feito(x.id)?"feito":dur(x.m)}</span></button>`).join("");
 function foraHoje(){const l=FORA.filter(f=>!feito(f.id)),p=l.length?l:FORA;return p[(dia()*7+(S.troca.d===iso()?S.troca.n:0))%p.length]}
