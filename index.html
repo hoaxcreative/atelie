@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ateliê</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ateliê">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#111111" media="(prefers-color-scheme:dark)">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&display=swap">
+<style>
+:root{--bg:#fff;--ink:#111;--mid:#666;--line:#ddd;--soft:#f3f3f3;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--ink:#eee;--mid:#a0a0a0;--line:#333;--soft:#1d1d1d}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Archivo,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:620px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:19px;line-height:1.3;font-weight:600}h3{font-size:16px;font-weight:600}
+.mid{color:var(--mid)}.sm{font-size:14px}section{margin-top:36px}
+button,input,textarea,select{font:inherit;color:inherit;border-radius:4px}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.b{border:1px solid var(--ink);padding:11px 16px;min-height:46px;font-weight:600;text-align:center}
+.b.f{background:var(--ink);color:var(--bg)}
+.l{text-decoration:underline;text-underline-offset:3px;min-height:44px;color:inherit;display:inline-flex;align-items:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.item{display:flex;width:100%;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.item span:last-child{white-space:nowrap}.done{color:var(--mid)}
+.fil{display:flex;gap:18px;overflow-x:auto;margin-top:16px;scrollbar-width:none}
+.fil button{min-height:44px;white-space:nowrap;color:var(--mid)}.fil .on{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:6px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:620px;margin:auto;display:flex}nav button{flex:1;min-height:56px;text-align:center;font-size:14px;color:var(--mid)}
+nav .on{color:var(--ink);font-weight:600}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--mid);padding:11px;margin-top:6px;font-size:16px}
+textarea{min-height:92px;resize:vertical}label{display:block;margin-top:16px;font-size:14px}
+input[type=file]{border:0;padding:8px 0}
+.ref{margin-top:20px;background:var(--soft);position:relative;overflow:hidden}.ref img{display:block;width:100%;max-height:70vh;object-fit:contain}
+.ref.pb img{filter:grayscale(1)}
+.wrap{position:relative;width:fit-content;margin:auto}.g .wrap:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.33% - 1px),#888 0 33.33%,transparent 0 calc(66.66% - 1px),#888 0 66.66%,transparent 0),linear-gradient(transparent calc(33.33% - 1px),#888 0 33.33%,transparent 0 calc(66.66% - 1px),#888 0 66.66%,transparent 0)}
+.ref iframe{display:block;width:100%;aspect-ratio:404/316;border:0}
+.thumb{display:block;width:100%;margin-top:14px}
+ol,ul{margin:10px 0 0;padding-left:22px}li{margin-top:10px}li::marker{color:var(--mid)}
+.bar{height:3px;background:var(--line);margin-top:10px}.bar i{display:block;height:100%;background:var(--ink)}
+.time{font-size:64px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.foco{min-height:70vh;display:flex;flex-direction:column;justify-content:center}
+.ph{width:100%;display:block;margin-top:12px}
+.msg{position:fixed;left:20px;right:20px;bottom:calc(72px + env(safe-area-inset-bottom));max-width:580px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:4px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<nav><div id="nav"></div></nav>
+<div class="msg" id="msg" role="status" hidden></div>
+<script src="dados.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const K="atelie-v1";let S={feitos:[],livros:[],troca:{},timer:null};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const iso=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const br=s=>new Date(s+"T12:00").toLocaleDateString("pt-BR",{day:"numeric",month:"long"});
+const dia=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const dur=m=>m<60?m+" min":Math.floor(m/60)+"h"+(m%60?String(m%60).padStart(2,"0"):"");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const feito=id=>S.feitos.some(f=>f.ref===id);
+const acha=id=>TREINOS.find(x=>x.id===id)||BRIEFS.find(x=>x.id===id)||FORA.find(x=>x.id===id);
+const ordem=NIVEIS.flatMap((_,n)=>[...TREINOS.filter(t=>t.n===n),...BRIEFS.filter(b=>b.n===n)]);
+// fotos ficam no IndexedDB
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open("atelie",1);r.onupgradeneeded=()=>r.result.createObjectStore("fotos");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(m,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction("fotos",m),r=f(t.objectStore("fotos"));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})};
+async function reduz(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}finally{URL.revokeObjectURL(u)}}
+let tab="hoje",det=null,filF=0,filL="lendo",tick;
+let mt;function msg(t){const e=$("#msg");e.textContent=t;e.hidden=false;clearTimeout(mt);mt=setTimeout(()=>e.hidden=true,3500)}
+const img=(t,w)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(t.w)}?width=${w}`;
+const refe=t=>t.w?`<div class="wrap"><img src="${img(t,960)}" alt="${esc(t.t)}, ${esc(t.a)}"></div>`:`<iframe src="https://www.behance.net/embed/project/${t.b}?ilo0=1" title="${esc(t.t)}, no Behance" allowfullscreen></iframe>`;
+const link=t=>t.w?"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(t.w.replace(/ /g,"_")):"https://www.behance.net/gallery/"+t.b;
+const lista=(xs)=>xs.map(x=>`<button class="item ${feito(x.id)?"done":""}" data-abre="${x.id}"><span>${esc(x.t)}${x.tx?" (briefing)":""}</span><span class="sm mid">${feito(x.id)?"feito":dur(x.m)}</span></button>`).join("");
+function foraHoje(){const l=FORA.filter(f=>!feito(f.id)),p=l.length?l:FORA;return p[(dia()*7+(S.troca.d===iso()?S.troca.n:0))%p.length]}
+const V={
+hoje(){const t=ordem.find(x=>!feito(x.id)),f=foraHoje(),l=S.livros.filter(b=>b.st==="lendo")[0];
+ return `<p class="mid">${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</p>
+ <section><p class="sm mid">Pra replicar</p>${t?`<h1>${esc(t.t)}</h1><p class="mid">${esc(t.a||t.s)}</p>${t.tx?`<p style="margin-top:12px">${esc(t.x)}</p>`:`<div class="ref">${refe(t)}</div>`}<div class="row"><button class="b f" data-abre="${t.id}">Ver exercício</button><span class="mid sm">${t.f?esc(t.f)+", ":""}${dur(t.m)}</span></div>`:`<h1>Você terminou todas as peças</h1><p>Volte em qualquer uma e refaça de memória.</p>`}</section>
+ <section><p class="sm mid">Fora da tela</p><h2>${esc(f.t)}</h2><p>${esc(f.h)}</p><div class="row"><button class="b" data-abre="${f.id}">Fazer agora</button><button class="l" data-troca>Trocar</button><span class="mid sm">${dur(f.m)}</span></div></section>
+ <section><p class="sm mid">Pra um dia mais calmo</p><p>${esc(DICAS[dia()%DICAS.length])}</p></section>
+ ${l?`<section><p class="sm mid">Lendo</p>${livro(l)}</section>`:""}`},
+treino(){return `<h1>Treino</h1><p class="mid">Do básico ao avançado, sem recurso generativo. Siga a ordem ou pule pra onde quiser.</p>`+NIVEIS.map((n,i)=>{const xs=ordem.filter(x=>x.n===i);return `<section><h2>${i+1}. ${n[0]}</h2><p class="mid sm">${n[1]} ${xs.filter(x=>feito(x.id)).length} de ${xs.length} feitos.</p>${lista(xs)}</section>`}).join("")},
+fora(){const F=[["Tudo",0,999],["Até 20 min",0,20],["Até 1 hora",21,60],["Mais de 1 hora",61,999]],r=F[filF],xs=FORA.filter(f=>f.m>=r[1]&&f.m<=r[2]);
+ return `<h1>Fora da tela</h1><p class="mid">Escolha, leia uma vez e guarde o celular.</p><div class="fil">${F.map((x,i)=>`<button class="${i===filF?"on":""}" data-ff="${i}">${x[0]}</button>`).join("")}</div>`+[...new Set(xs.map(x=>x.k))].map(k=>`<section><h2>${k}</h2>${lista(xs.filter(x=>x.k===k))}</section>`).join("")},
+livros(){const N={lendo:"Lendo",quero:"Quero ler",lido:"Lidos"},xs=S.livros.filter(b=>b.st===filL);
+ return `<h1>Livros</h1><div class="fil">${Object.keys(N).map(k=>`<button class="${k===filL?"on":""}" data-fl="${k}">${N[k]} ${S.livros.filter(b=>b.st===k).length}</button>`).join("")}</div>${xs.map(b=>`<section>${livro(b)}</section>`).join("")||`<section><p class="mid">Nenhum livro aqui ainda.</p></section>`}<div class="row"><button class="b f" data-novo>Adicionar livro</button></div>`},
+caderno(){const mes=iso().slice(0,7),fs=S.feitos.filter(f=>f.d.startsWith(mes)),pg=S.livros.reduce((s,b)=>s+(b.log||[]).filter(l=>l.d.startsWith(mes)).reduce((a,l)=>a+l.n,0),0);
+ return `<h1>Caderno</h1><p class="mid">Neste mês: ${fs.length} ${fs.length===1?"exercício":"exercícios"}, ${dur(fs.reduce((s,f)=>s+(f.m||0),0))} de prática e ${pg} páginas lidas.</p>
+ ${[...S.feitos].reverse().map(f=>`<section><h2>${esc(f.t)}</h2><p class="sm mid">${br(f.d)}${f.m?", "+dur(f.m):""}</p>${f.foto?`<img class="ph" data-foto="${f.id}" alt="Sua peça: ${esc(f.t)}">`:""}${f.nota?`<p style="margin-top:10px;white-space:pre-wrap">${esc(f.nota)}</p>`:""}<button class="l sm mid" data-apaga="${f.id}">Apagar</button></section>`).join("")||`<section><p>O que você terminar aparece aqui, com foto e anotação.</p></section>`}
+ <section><h2>Cópia de segurança</h2><p class="mid sm">Tudo fica só neste aparelho. Salve uma cópia de vez em quando.</p><div class="row"><button class="b" data-exp>Salvar cópia</button><button class="b" data-imp>Restaurar</button></div><input type="file" id="imp" accept=".json,application/json" hidden></section>`}
+};
+function prev(b){const g=b.log||[];if(!b.pg||!g.length||b.at>=b.pg)return"";const n=g.reduce((s,l)=>s+l.n,0),d=Math.max(1,Math.round((new Date(iso())-new Date(g[0].d))/864e5)+1),r=n/d;if(r<=0)return"";const q=new Date();q.setDate(q.getDate()+Math.ceil((b.pg-b.at)/r));return `, termina por volta de ${br(iso(q))}`}
+function livro(b){return `<h2>${esc(b.t)}</h2><p class="mid">${esc(b.a)}</p>${b.st==="lendo"?`<div class="bar"><i style="width:${b.pg?Math.min(100,b.at/b.pg*100):0}%"></i></div><p class="sm mid" style="margin-top:8px">Página ${b.at||0}${b.pg?` de ${b.pg}`:""}${prev(b)}</p>`:""}<div class="row">${b.st==="lendo"?`<button class="b" data-pag="${b.id}">Atualizar página</button>`:""}<button class="l" data-liv="${b.id}">Abrir</button></div>`}
+const volta=`<button class="l" data-volta>Voltar</button>`;
+const D={
+ex(d){const t=acha(d.id),ps=t.p||null;
+ return volta+(t.tx?`<h1>${esc(t.t)}</h1><p class="mid">${esc(t.s)}, ${dur(t.m)}</p><section><h2>O cliente</h2><p>${esc(t.x)}</p></section><section><h2>O que entregar</h2><ul>${t.e.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></section><section><h2>Restrição</h2><p>${esc(t.r)}</p></section><section><h2>Texto pra usar</h2><p>${esc(t.tx)}</p></section><p class="sm mid" style="margin-top:20px">Cliente fictício. Comece no papel: dez miniaturas antes de abrir o programa.</p>`
+ :ps?`<h1>${esc(t.t)}</h1><p class="mid">${esc(t.a)}</p><div class="ref" id="ref">${refe(t)}</div>${t.w?`<div class="row" style="margin-top:4px"><button class="l sm" data-grade aria-pressed="false">Grade</button><button class="l sm" data-pb aria-pressed="false">Tons de cinza</button><a class="l sm" href="${link(t)}" target="_blank" rel="noopener">Abrir em alta</a></div>`:`<a class="l sm" href="${link(t)}" target="_blank" rel="noopener">Abrir o projeto no Behance</a>`}
+ <section><p><b style="font-weight:600">${esc(t.tr)}.</b></p><p class="mid">${esc(t.f)}, ${dur(t.m)}</p><ol>${ps.map(p=>`<li>${esc(p)}</li>`).join("")}</ol></section><section><h2>Está pronto quando</h2><p>${esc(t.c)}</p></section><p class="sm mid" style="margin-top:20px">Estudo pessoal. A peça é de quem assina; se publicar o seu treino, dê o crédito.</p>`
+ :`<h1>${esc(t.t)}</h1><p class="mid">${dur(t.m)}. ${esc(t.mat)}.</p><section><p>${esc(t.h)}</p></section><section><h2>Está pronto quando</h2><p>${esc(t.c)}</p></section>`)
+ +`<div class="row" style="margin-top:32px"><button class="b f" data-ini="${t.id}">Começar</button><button class="b" data-fim="${t.id}">Já fiz</button></div>`},
+foco(){const t=acha(S.timer.id);return `<div class="foco"><p class="mid">${esc(t.t)}</p><p class="time" id="clk"></p><p class="mid" id="clk2" style="margin-top:10px"></p><div class="row" style="margin-top:32px"><button class="b f" data-fim="${t.id}">Terminei</button><button class="b" data-pausa>${S.timer.ini?"Pausar":"Continuar"}</button></div><div class="row"><button class="l" data-abre="${t.id}">Rever exercício</button><button class="l mid" data-larga>Desistir</button></div></div>`},
+fim(d){const t=acha(d.id);return volta+`<h1>${esc(t.t)}</h1><p class="mid">${esc(t.c||"Releia o briefing e confira cada entrega.")}</p><label>Tempo em minutos<input id="fm" type="number" inputmode="numeric" min="0" value="${S.timer&&S.timer.id===t.id?Math.max(1,Math.round(gasto()/6e4)):t.m}"></label><label>O que você aprendeu ou faria diferente<textarea id="fn"></textarea></label><label>Foto ou arquivo da peça<input id="ff" type="file" accept="image/*"></label><div class="row"><button class="b f" data-guarda="${t.id}">Guardar no caderno</button></div>`},
+novo(d){const b=S.livros.find(x=>x.id===d.id)||{st:filL};return volta+`<h1>${d.id?"Editar livro":"Novo livro"}</h1><label>Título<input id="lt" value="${esc(b.t)}"></label><label>Autoria<input id="la" value="${esc(b.a)}"></label><label>Total de páginas<input id="lp" type="number" inputmode="numeric" min="1" value="${esc(b.pg||"")}"></label><label>Situação<select id="ls">${[["lendo","Lendo"],["quero","Quero ler"],["lido","Lido"]].map(o=>`<option value="${o[0]}" ${b.st===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label><div class="row"><button class="b f" data-lsave="${d.id||""}">Salvar</button></div>`},
+pag(d){const b=S.livros.find(x=>x.id===d.id);return volta+`<h1>${esc(b.t)}</h1><label>Em que página você parou?<input id="pn" type="number" inputmode="numeric" min="0" ${b.pg?`max="${b.pg}"`:""} value="${b.at||0}"></label><div class="row"><button class="b f" data-psave="${b.id}">Salvar</button></div>`},
+liv(d){const b=S.livros.find(x=>x.id===d.id);return volta+livro(b).replace(/<button class="l" data-liv.*?<\/button>/,"")+`<section><h2>Trechos e anotações</h2>${(b.notas||[]).map((n,i)=>`<div class="item"><span style="white-space:pre-wrap">${esc(n.x)}${n.p?`<br><span class="sm mid">página ${esc(n.p)}</span>`:""}</span><button class="sm mid" data-ndel="${b.id}|${i}">Apagar</button></div>`).join("")}<label>Anotar<textarea id="nx"></textarea></label><label>Página<input id="np" type="number" inputmode="numeric" min="1"></label><div class="row"><button class="b" data-nsave="${b.id}">Guardar anotação</button></div></section><section><label>Sua opinião sobre o livro<textarea id="op">${esc(b.op)}</textarea></label><div class="row"><button class="b" data-osave="${b.id}">Salvar opinião</button><button class="l" data-ledit="${b.id}">Editar livro</button><button class="l mid" data-ldel="${b.id}">Excluir</button></div></section>`}
+};
+const gasto=()=>S.timer?S.timer.ac+(S.timer.ini?Date.now()-S.timer.ini:0):0;
+function relogio(){const c=$("#clk");if(!c||!S.timer)return;const s=Math.floor(gasto()/1e3),h=Math.floor(s/3600);c.textContent=(h?h+":":"")+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0");const r=acha(S.timer.id).m-Math.floor(s/60);$("#clk2").textContent=r>0?`Previsto: ${dur(acha(S.timer.id).m)}. Pode apagar a tela, o tempo continua.`:"Passou do previsto. Termine com calma."}
+function render(top=true){clearInterval(tick);$("#m").innerHTML=(S.timer&&!(det&&det.v==="foco")&&!(det&&det.v==="fim")?`<button class="b" data-foco style="width:100%;margin-bottom:20px">Em andamento: ${esc(acha(S.timer.id).t)}</button>`:"")+(det?D[det.v](det):V[tab]());
+ $("#nav").innerHTML=[["hoje","Hoje"],["treino","Treino"],["fora","Fora da tela"],["livros","Livros"],["caderno","Caderno"]].map(x=>`<button class="${x[0]===tab?"on":""}" ${x[0]===tab?'aria-current="page"':""} data-tab="${x[0]}">${x[1]}</button>`).join("");
+ if(det&&det.v==="foco"){relogio();tick=setInterval(relogio,1000)}
+ document.querySelectorAll("[data-foto]").forEach(async e=>{try{const f=await tx("readonly",s=>s.get(e.dataset.foto));f?e.src=f:e.remove()}catch(x){e.remove()}});
+ document.querySelectorAll(".ref img").forEach(i=>i.onerror=()=>{i.closest(".ref").innerHTML='<p style="padding:20px">A imagem não carregou. Ela precisa de internet na primeira vez.</p>'});
+ if(top)scrollTo(0,0)}
+const vai=(v,id)=>{det=v?{v,id}:null;render()};
+const A={
+tab(v){tab=v;vai()},volta(){vai()},abre(v){vai("ex",v)},foco(){vai("foco")},
+troca(){S.troca={d:iso(),n:(S.troca.d===iso()?S.troca.n:0)+1};save();render(false)},
+ff(v){filF=+v;render(false)},fl(v){filL=v;render(false)},
+grade(_,e){e.setAttribute("aria-pressed",$("#ref").classList.toggle("g"))},pb(_,e){e.setAttribute("aria-pressed",$("#ref").classList.toggle("pb"))},
+ini(v){if(S.timer&&S.timer.id!==v&&!confirm("Já existe um exercício em andamento. Trocar por este?"))return;if(!S.timer||S.timer.id!==v)S.timer={id:v,ini:Date.now(),ac:0};save();vai("foco")},
+pausa(){const t=S.timer;if(t.ini){t.ac=gasto();t.ini=0}else t.ini=Date.now();save();render()},
+larga(){if(confirm("Parar sem guardar o tempo?")){S.timer=null;save();vai()}},
+fim(v){if(S.timer&&S.timer.id===v&&S.timer.ini){S.timer.ac=gasto();S.timer.ini=0;save()}vai("fim",v)},
+async guarda(v,e){e.disabled=true;const f={id:uid(),ref:v,t:acha(v).t,d:iso(),m:Math.max(0,+$("#fm").value||0),nota:$("#fn").value.trim()},a=$("#ff").files[0];
+ if(a){try{const u=await reduz(a);await tx("readwrite",s=>s.put(u,f.id));f.foto=1}catch(x){e.disabled=false;return msg("Não consegui ler essa imagem. Tente em JPG ou PNG.")}}
+ S.feitos.push(f);if(S.timer&&S.timer.id===v)S.timer=null;save();tab="caderno";vai();msg("Guardado no caderno.")},
+async apaga(v){if(!confirm("Apagar este registro e a foto?"))return;S.feitos=S.feitos.filter(f=>f.id!==v);save();try{await tx("readwrite",s=>s.delete(v))}catch(x){}render(false)},
+novo(){vai("novo")},ledit(v){vai("novo",v)},pag(v){vai("pag",v)},liv(v){vai("liv",v)},
+lsave(v){const t=$("#lt").value.trim();if(!t)return msg("Escreva o título do livro.");let b=S.livros.find(x=>x.id===v);if(!b)S.livros.unshift(b={id:uid(),at:0,log:[],notas:[]});b.t=t;b.a=$("#la").value.trim();b.pg=Math.max(0,parseInt($("#lp").value)||0);b.st=$("#ls").value;if(b.pg&&b.at>b.pg)b.at=b.pg;save();tab="livros";filL=b.st;vai()},
+psave(v){const b=S.livros.find(x=>x.id===v),n=parseInt($("#pn").value);if(!(n>=0)||(b.pg&&n>b.pg))return msg(b.pg?`Digite um número entre 0 e ${b.pg}.`:"Digite o número da página.");const x=n-(b.at||0);if(x)b.log.push({d:iso(),n:x});b.at=n;if(b.pg&&n===b.pg){b.st="lido";filL="lido";tab="livros";msg("Livro terminado.")}save();vai()},
+nsave(v){const x=$("#nx").value.trim();if(!x)return;const b=S.livros.find(b=>b.id===v);b.op=$("#op").value;b.notas.push({x,p:$("#np").value});save();render(false)},
+ndel(v){const[a,i]=v.split("|");if(!confirm("Apagar esta anotação?"))return;S.livros.find(b=>b.id===a).notas.splice(+i,1);save();render(false)},
+osave(v){S.livros.find(b=>b.id===v).op=$("#op").value;save();msg("Opinião salva.")},
+ldel(v){if(confirm("Excluir este livro e as anotações?")){S.livros=S.livros.filter(b=>b.id!==v);save();vai()}},
+async exp(){const fotos={};for(const f of S.feitos)if(f.foto)fotos[f.id]=await tx("readonly",s=>s.get(f.id));const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"atelie",S,fotos})],{type:"application/json"}));a.download="atelie-"+iso()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)},
+imp(){$("#imp").click()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;for(const k in b.dataset)if(A[k])return A[k](b.dataset[k],b)});
+document.addEventListener("change",async e=>{if(e.target.id!=="imp"||!e.target.files[0])return;try{const j=JSON.parse(await e.target.files[0].text());if(j.app!=="atelie"||!Array.isArray(j.S?.feitos)||!Array.isArray(j.S?.livros))throw 0;if(!confirm("Restaurar substitui o que está no app agora. Continuar?"))return;for(const k in j.fotos)if(/^data:image\//.test(j.fotos[k]))await tx("readwrite",s=>s.put(j.fotos[k],k));S=j.S;save();render();msg("Cópia restaurada.")}catch(x){msg("Esse arquivo não é uma cópia do Ateliê.")}});
+if(S.timer&&!acha(S.timer.id))S.timer=null;
+render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
